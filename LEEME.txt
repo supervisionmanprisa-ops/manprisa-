@@ -1,0 +1,20 @@
+MANPRISA - Sistema Integral de Gestión de Proyectos
+
+IMPORTANTE (telefono): NO abra index.html suelto desde el telefono. Necesita las carpetas que lo acompanan.
+
+A) EN EL TELEFONO (recomendada) - con un enlace web:
+   1) Entre a https://app.netlify.com/drop  (cuenta gratuita) desde una computadora.
+   2) Arrastre aqui el archivo manprisa-app.zip.
+   3) Netlify le da un enlace, por ejemplo https://algo.netlify.app . Abralo en el telefono.
+   4) Instalar: Android (Chrome) boton "Instalar app" o menu > Instalar aplicacion.
+                iPhone (Safari) Compartir > Anadir a pantalla de inicio.
+      PC (Chrome/Edge) boton "Instalar app" o el icono de instalar en la barra de direcciones.
+   Despues de abrirla una vez con internet, funciona tambien sin internet.
+
+B) PRUEBA RAPIDA SIN INTERNET: use MANPRISA_App.html (un solo archivo con todo adentro). No se puede instalar.
+
+ACTUALIZAR: suba de nuevo el zip al MISMO sitio de Netlify (en Netlify: Deploys > arrastrar el zip nuevo).
+La direccion no cambia. Al abrir la app con internet aparece el aviso "Hay una version nueva" y se actualiza con un toque.
+Los trabajos y fotos guardados no se tocan.
+
+Los trabajos y fotos se guardan en cada dispositivo; aun no se sincronizan entre personas.
