@@ -1,5 +1,5 @@
 // MANPRISA - modo sin red y actualización automática (generado; cambia en cada versión)
-const CACHE = 'manprisa-2.4.2';
+const CACHE = 'manprisa-2.4.3';
 const SHELL = [
  "./",
  "./icons/apple-touch-icon.png",
@@ -8,6 +8,7 @@ const SHELL = [
  "./icons/icon-maskable-512.png",
  "./index.html",
  "./manifest.webmanifest",
+ "./manifest-desktop.webmanifest",
  "./vendor/docx.js",
  "./vendor/fa/css/all.min.css",
  "./vendor/fa/webfonts/fa-regular-400.woff2",
