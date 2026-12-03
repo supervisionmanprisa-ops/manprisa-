@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "MPI",
-  "short_name": "MPI",
-  "description": "MPI - Sistema Integral de Gestión de Proyectos de MANPRISA",
+  "name": "Manprisa Team",
+  "short_name": "Manprisa Team",
+  "description": "Manprisa Team - Sistema Integral de Gestión de Proyectos de MANPRISA",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
