@@ -1,5 +1,5 @@
-// MANPRISA - modo sin red y actualización automática (generado; la versión cambia sola en cada actualización)
-const CACHE = 'manprisa-9ca4494b8d';
+// MANPRISA - modo sin red y actualización automática (generado; cambia en cada versión)
+const CACHE = 'manprisa-1.6.0';
 const SHELL = [
  "./",
  "./icons/apple-touch-icon.png",
@@ -24,7 +24,25 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const ks = await caches.keys();
+    const upd = ks.some((k) => k !== CACHE && k.startsWith('manprisa'));
+    await Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await self.clients.claim();
+    if (upd) {
+      const cs = await self.clients.matchAll({ type: 'window' });
+      if (!cs.some((c) => c.visibilityState === 'visible') && self.Notification && Notification.permission === 'granted') {
+        await self.registration.showNotification('MPI', { body: 'Hay una versión nueva. Abra la app y toque Actualizar app en el menú.', tag: 'mpi-update', icon: './icons/icon-192.png' });
+      }
+    }
+  })());
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => cs.length ? cs[0].focus() : self.clients.openWindow('./')));
+});
+self.addEventListener('periodicsync', (e) => {
+  if (e.tag === 'mpi-upd') e.waitUntil(self.registration.update());
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
