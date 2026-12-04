@@ -1,5 +1,5 @@
 // MANPRISA - modo sin red y actualización automática (generado; cambia en cada versión)
-const CACHE = 'manprisa-2.8.3';
+const CACHE = 'manprisa-2.8.4';
 const SHELL = [
  "./",
  "./icons/apple-touch-icon.png",
@@ -33,7 +33,7 @@ self.addEventListener('activate', (e) => {
     if (upd) {
       const cs = await self.clients.matchAll({ type: 'window' });
       if (!cs.some((c) => c.visibilityState === 'visible') && self.Notification && Notification.permission === 'granted') {
-        await self.registration.showNotification('Manprisa Team', { body: 'Hay una versión nueva. Abra la app y toque Actualizar app en el menú.', tag: 'mpi-update', badge: './badge.png' });
+        await self.registration.showNotification('Manprisa Team', { body: 'Se instaló la versión ' + CACHE.replace('manprisa-', '') + '. Ya está lista al abrir la app.', tag: 'mpi-update', badge: './badge.png' });
       }
     }
   })());
@@ -79,6 +79,7 @@ self.addEventListener('push', (e) => {
   e.waitUntil(nfShow(d));
 });
 self.addEventListener('message', (e) => {
+  if (e.data && e.data.mpiVer && e.ports && e.ports[0]) return e.ports[0].postMessage({ mpiVer: CACHE });
   if (e.data && e.data.mpiSample) e.waitUntil(nfShow(e.data.mpiSample));
 });
 self.addEventListener('notificationclick', (e) => {
