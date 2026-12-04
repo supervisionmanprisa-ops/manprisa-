@@ -1,5 +1,5 @@
 // MANPRISA - modo sin red y actualización automática (generado; cambia en cada versión)
-const CACHE = 'manprisa-2.7.10';
+const CACHE = 'manprisa-2.7.13';
 const SHELL = [
  "./",
  "./icons/apple-touch-icon.png",
@@ -37,6 +37,11 @@ self.addEventListener('activate', (e) => {
       }
     }
   })());
+});
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Manprisa Team', { body: d.body || '', tag: d.tag || 'manprisa', icon: './icons/icon-192.png', badge: './icons/icon-192.png', vibrate: [200, 100, 200], data: { url: d.url || './' } }));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
