@@ -1,5 +1,5 @@
 // MANPRISA - modo sin red y actualización automática (generado; cambia en cada versión)
-const CACHE = 'manprisa-3.0.0';
+const CACHE = 'manprisa-3.0.4';
 const SHELL = [
  "./",
  "./icons/apple-touch-icon.png",
