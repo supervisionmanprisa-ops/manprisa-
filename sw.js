@@ -1,5 +1,5 @@
 // MANPRISA - modo sin red y actualización automática (generado; cambia en cada versión)
-const CACHE = 'manprisa-3.1.4';
+const CACHE = 'manprisa-3.2.0';
 const SHELL = [
  "./",
  "./icons/apple-touch-icon.png",
@@ -56,6 +56,8 @@ function nfFmt(d) {
       d.run && p.push('▸ En ejecución: ' + d.run);
       d.pause && p.push('‖ En pausa: ' + d.pause);
       d.req && p.push('○ Solicitudes por atender: ' + d.req);
+      d.photos && p.push('▣ Fotos de ayer por revisar: ' + d.photos + (d.photos === 1 ? ' trabajo' : ' trabajos'));
+      d.inv && p.push('# Sin número de InvGate: ' + d.inv);
       return { title: '≡ Resumen · ' + NF_CAP(NF_DAY(d.date || new Date().toISOString().slice(0, 10), { weekday: 'long', day: 'numeric', month: 'short' })), body: p.length ? p.join('\n') : 'Sin trabajos pendientes para hoy', alone: true };
     }
   }
