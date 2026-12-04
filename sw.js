@@ -28,7 +28,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const ks = await caches.keys();
     const upd = ks.some((k) => k !== CACHE && k.startsWith('manprisa'));
-    await Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all(ks.filter((k) => k !== CACHE && k !== 'mpi-prefs').map((k) => caches.delete(k)));
     await self.clients.claim();
     if (upd) {
       const cs = await self.clients.matchAll({ type: 'window' });
@@ -62,7 +62,10 @@ function nfFmt(d) {
   return { title: d.title || 'Manprisa Team', body: d.body || '', alone: true };
 }
 async function nfShow(d) {
+  let vib = false;
+  try { const r = await (await caches.open('mpi-prefs')).match('./__vib'); vib = !!r && (await r.text()) === '1'; } catch (x) {}
   const f = nfFmt(d), o = { badge: './badge.png', timestamp: Date.now(), data: { url: './', id: d.id || '' } };
+  vib && (o.vibrate = [200, 100, 200]);
   if (d.g && !f.alone) {
     const old = await self.registration.getNotifications({ tag: 'mpi-all' });
     const items = ((old[0] && old[0].data && old[0].data.items) || []).concat([{ t: f.title, b: f.line }]).slice(-8);
