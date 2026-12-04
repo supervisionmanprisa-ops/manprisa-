@@ -1,5 +1,5 @@
 // MANPRISA - modo sin red y actualización automática (generado; cambia en cada versión)
-const CACHE = 'manprisa-2.7.14';
+const CACHE = 'manprisa-2.8.2';
 const SHELL = [
  "./",
  "./icons/apple-touch-icon.png",
@@ -38,10 +38,45 @@ self.addEventListener('activate', (e) => {
     }
   })());
 });
+const NF_DAY = (s, o) => { try { return new Date(s + 'T12:00:00').toLocaleDateString('es', o); } catch (x) { return s; } };
+const NF_CAP = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+function nfFmt(d) {
+  const name = d.name || 'Trabajo', loc = d.loc ? ' · ' + d.loc : '', when = d.date ? NF_CAP(NF_DAY(d.date, { weekday: 'long', day: 'numeric', month: 'long' })) : '';
+  switch (d.k) {
+    case 'req': return { title: (d.prio === 'urgent' ? '🔴 Solicitud urgente' : d.prio === 'priority' ? '🟠 Solicitud prioritaria' : '🟡 Solicitud nueva'), line: name, body: name + loc + (d.text ? '\n' + d.text : '') + (d.by ? '\nSolicita: ' + d.by : '') };
+    case 'sch': return { title: '🔵 Trabajo programado', line: name, body: name + loc + (when ? '\nFecha: ' + when : '') };
+    case 'run': return { title: '🟢 Trabajo en ejecución', line: name, body: name + loc + '\nEl trabajo comenzó' };
+    case 'done': return { title: '✅ Trabajo finalizado', line: name, body: name + loc };
+    case 'note': return { title: '💬 Anotación' + (d.by ? ' · ' + d.by : ''), line: name, body: name + (d.text ? '\n«' + d.text + '»' : '') };
+    case 'bill': return { title: '🧾 Facturación por confirmar', line: name, body: name + loc + '\n' + (d.bill || 'Entrega') + ' pendiente de confirmar' };
+    case 'test': return { title: '✅ Notificaciones funcionando', body: 'Este es un aviso de prueba de Manprisa Team. Así le llegarán los avisos aunque la app esté cerrada.', alone: true };
+    case 'daily': {
+      const p = [];
+      d.today && p.push('📅 Programados para hoy: ' + d.today);
+      d.run && p.push('🟢 En ejecución: ' + d.run);
+      d.pause && p.push('⏸ En pausa: ' + d.pause);
+      d.req && p.push('🟡 Solicitudes por atender: ' + d.req);
+      return { title: '📋 Resumen · ' + NF_CAP(NF_DAY(d.date || new Date().toISOString().slice(0, 10), { weekday: 'long', day: 'numeric', month: 'short' })), body: p.length ? p.join('\n') : 'Sin trabajos pendientes para hoy', alone: true };
+    }
+  }
+  return { title: d.title || 'Manprisa Team', body: d.body || '', alone: true };
+}
+async function nfShow(d) {
+  const f = nfFmt(d), o = { icon: './icons/icon-192.png', badge: './badge.png', timestamp: Date.now(), data: { url: './', id: d.id || '' } };
+  if (d.g && !f.alone) {
+    const old = await self.registration.getNotifications({ tag: 'mpi-all' });
+    const items = ((old[0] && old[0].data && old[0].data.items) || []).concat([{ t: f.title, b: f.line }]).slice(-8);
+    return self.registration.showNotification(items.length > 1 ? 'Manprisa · ' + items.length + ' novedades' : f.title, Object.assign(o, { tag: 'mpi-all', renotify: true, body: items.length > 1 ? items.slice().reverse().map((i) => i.t + ' — ' + i.b).join('\n') : f.body, data: { url: './', items } }));
+  }
+  return self.registration.showNotification(f.title, Object.assign(o, { body: f.body, tag: d.k === 'daily' ? 'mpi-daily' : 'mpi-' + (d.k || 'x') + '-' + (d.id || Date.now()) }));
+}
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Manprisa Team', { body: d.body || '', tag: d.tag || 'manprisa', icon: './icons/icon-192.png', badge: './icons/icon-192.png', vibrate: [200, 100, 200], data: { url: d.url || './' } }));
+  e.waitUntil(nfShow(d));
+});
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.mpiSample) e.waitUntil(nfShow(e.data.mpiSample));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
