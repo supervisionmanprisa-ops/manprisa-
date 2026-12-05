@@ -1,7 +1,7 @@
 // MANPRISA · trabajo sin red y actualizaciones (archivo generado en cada versión)
 // La versión nueva se descarga sola, pero solo se aplica cuando la persona toca "Actualizar".
 const CACHE = 'manprisa-3.2.6';
-const BUILD = 'b5df058681';
+const BUILD = 'a1060bd2a9';
 const STORE = CACHE + '-' + BUILD;
 const SHELL = [
  "./",
