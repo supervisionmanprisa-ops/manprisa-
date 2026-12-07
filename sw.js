@@ -1,14 +1,16 @@
 // MANPRISA · trabajo sin red y actualizaciones (archivo generado en cada versión)
-// La versión nueva se descarga sola, pero solo se aplica cuando la persona toca "Actualizar".
-const CACHE = 'manprisa-3.2.6';
-const BUILD = '1e14545920';
+// La versión nueva se descarga sola. Si trae novedades para el puesto, se aplica al tocar "Actualizar"; si no, en segundo plano.
+const CACHE = 'manprisa-3.3.0';
+const BUILD = '4b4c283d64';
 const STORE = CACHE + '-' + BUILD;
+const NEWS_ROLES = ["interno", "director", "jefe", "sproy", "electrico", "hys", "contratista"]; // puestos con novedades; para los demás es una mejora menor
 const SHELL = [
  "./",
  "./icons/apple-touch-icon.png",
  "./icons/icon-192.png",
  "./icons/icon-512.png",
  "./icons/icon-maskable-512.png",
+ "./icons/xmas-maskable-512.png",
  "./index.html",
  "./manifest.webmanifest",
  "./manifest-desktop.webmanifest",
@@ -29,8 +31,7 @@ self.addEventListener('install', (e) => {
     const c = await caches.open(STORE);
     await c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })));
     if (!self.registration.active) return self.skipWaiting(); // primera instalación: entra de una vez
-    const cs = await self.clients.matchAll({ type: 'window' });
-    if (!cs.some((x) => x.visibilityState === 'visible') && self.Notification && Notification.permission === 'granted') await nfShow({ k: 'upd', ver: CACHE.replace('manprisa-', '') });
+    // el aviso al teléfono lo manda el servidor, solo a los puestos con novedades
   })());
 });
 self.addEventListener('activate', (e) => {
@@ -83,7 +84,7 @@ self.addEventListener('push', (e) => {
   e.waitUntil(nfShow(d));
 });
 self.addEventListener('message', (e) => {
-  if (e.data && e.data.mpiVer && e.ports && e.ports[0]) return e.ports[0].postMessage({ mpiVer: CACHE });
+  if (e.data && e.data.mpiVer && e.ports && e.ports[0]) return e.ports[0].postMessage({ mpiVer: CACHE, roles: NEWS_ROLES });
   if (e.data && e.data.mpiSkip) return self.skipWaiting();
   if (e.data && e.data.mpiSample) e.waitUntil(nfShow(e.data.mpiSample));
 });
