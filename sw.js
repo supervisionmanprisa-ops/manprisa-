@@ -1,9 +1,9 @@
 // MANPRISA · trabajo sin red y actualizaciones (archivo generado en cada versión)
 // La versión nueva se descarga sola. Si trae novedades para el puesto, se aplica al tocar "Actualizar"; si no, en segundo plano.
-const CACHE = 'manprisa-3.4.4';
-const BUILD = '9425e532f2';
+const CACHE = 'manprisa-3.4.6';
+const BUILD = '9832729a1d';
 const STORE = CACHE + '-' + BUILD;
-const NEWS_ROLES = ["interno", "jefe", "director", "sproy", "electrico", "hys"]; // puestos con novedades; para los demás es una mejora menor
+const NEWS_ROLES = ["interno"]; // puestos con novedades; para los demás es una mejora menor
 const SHELL = [
  "./",
  "./icons/apple-touch-icon.png",
