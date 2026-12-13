@@ -1,9 +1,9 @@
 // MANPRISA · trabajo sin red y actualizaciones (archivo generado en cada versión)
 // La versión nueva se descarga sola. Si trae novedades para el puesto, se aplica al tocar "Actualizar"; si no, en segundo plano.
 const CACHE = 'manprisa-4.1.1';
-const BUILD = '5e2e359b0a';
+const BUILD = '8aec4a36bb';
 const STORE = CACHE + '-' + BUILD;
-const NEWS_ROLES = []; // puestos con novedades; para los demás es una mejora menor
+const NEWS_ROLES = ["interno", "director", "jefe", "sproy", "electrico", "hys", "contratista"]; // puestos con novedades; para los demás es una mejora menor
 const UPD_MODE = 'silenciosa'; // normal: Actualizar a mano si hay novedades · silenciosa: sola y sin aviso · inmediata: aviso a todos y al momento
 const SHELL = [
  "./",
