@@ -1,9 +1,9 @@
 // MANPRISA · trabajo sin red y actualizaciones (archivo generado en cada versión)
 // La versión nueva se descarga sola. Si trae novedades para el puesto, se aplica al tocar "Actualizar"; si no, en segundo plano.
-const CACHE = 'manprisa-3.4.7';
-const BUILD = 'b5cec10fd2';
+const CACHE = 'manprisa-4.0.0';
+const BUILD = 'b67d2a1be3';
 const STORE = CACHE + '-' + BUILD;
-const NEWS_ROLES = ["contratista", "electrico", "jefe", "interno", "director"]; // puestos con novedades; para los demás es una mejora menor
+const NEWS_ROLES = ["interno", "director", "jefe", "sproy", "electrico", "hys", "contratista"]; // puestos con novedades; para los demás es una mejora menor
 const SHELL = [
  "./",
  "./icons/apple-touch-icon.png",
@@ -50,7 +50,8 @@ function nfFmt(d) {
     case 'sch': return { title: name, body: 'Fue programada' };
     case 'run': return { title: name, body: 'En ejecución' };
     case 'done': return { title: name, body: 'Fue finalizada' };
-    case 'note': return d.by ? { title: d.by, body: d.text || name } : { title: name, body: d.text || 'Nueva anotación' };
+    // 3.5.0 · Anotaciones y respuestas: cada una sale sola, como un mensaje de texto (quién · trabajo, y el mensaje)
+    case 'note': return { alone: true, title: (d.by ? d.by + (d.rep ? ' respondió' : '') : (d.rep ? 'Nueva respuesta' : 'Nueva anotación')) + ' · ' + name, body: d.text || '' };
     case 'bill': return { title: name, body: 'Facturación por confirmar' };
     case 'upd': return { title: 'Nueva versión disponible', body: 'Versión ' + (d.ver || '') + ' · Toque para actualizar', alone: true };
     case 'test': return { title: 'Notificaciones funcionando', body: 'Así le llegarán los avisos aunque la app esté cerrada.', alone: true };
@@ -76,7 +77,7 @@ async function nfShow(d) {
     const items = ((old[0] && old[0].data && old[0].data.items) || []).concat([{ t: f.title, b: f.body, id: d.id || '' }]).slice(-8);
     return self.registration.showNotification(items.length > 1 ? items.length + ' avisos nuevos' : f.title, Object.assign(o, { tag: 'mpi-all', renotify: true, body: items.length > 1 ? items.slice().reverse().map((i) => i.t + ': ' + NF_UP(String(i.b || '').split('\n')[0])).join('\n') : f.body, data: { url: './', id: items.length > 1 ? '' : (d.id || ''), items } }));
   }
-  return self.registration.showNotification(f.title, Object.assign(o, { body: f.body, tag: d.k === 'daily' ? 'mpi-daily' : d.k === 'upd' ? 'mpi-update' : 'mpi-' + (d.k || 'x') + '-' + (d.id || Date.now()) }));
+  return self.registration.showNotification(f.title, Object.assign(o, { body: f.body, tag: d.k === 'daily' ? 'mpi-daily' : d.k === 'upd' ? 'mpi-update' : d.k === 'note' ? 'mpi-note-' + Date.now() : 'mpi-' + (d.k || 'x') + '-' + (d.id || Date.now()), renotify: d.k === 'note' }));
 }
 self.addEventListener('push', (e) => {
   let d = {};
