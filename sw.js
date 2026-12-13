@@ -1,9 +1,10 @@
 // MANPRISA · trabajo sin red y actualizaciones (archivo generado en cada versión)
 // La versión nueva se descarga sola. Si trae novedades para el puesto, se aplica al tocar "Actualizar"; si no, en segundo plano.
-const CACHE = 'manprisa-4.0.0';
-const BUILD = 'b67d2a1be3';
+const CACHE = 'manprisa-4.1.0';
+const BUILD = 'b51e47b99a';
 const STORE = CACHE + '-' + BUILD;
 const NEWS_ROLES = ["interno", "director", "jefe", "sproy", "electrico", "hys", "contratista"]; // puestos con novedades; para los demás es una mejora menor
+const UPD_MODE = 'inmediata'; // normal: Actualizar a mano si hay novedades · silenciosa: sola y sin aviso · inmediata: aviso a todos y al momento
 const SHELL = [
  "./",
  "./icons/apple-touch-icon.png",
@@ -53,7 +54,7 @@ function nfFmt(d) {
     // 3.5.0 · Anotaciones y respuestas: cada una sale sola, como un mensaje de texto (quién · trabajo, y el mensaje)
     case 'note': return { alone: true, title: (d.by ? d.by + (d.rep ? ' respondió' : '') : (d.rep ? 'Nueva respuesta' : 'Nueva anotación')) + ' · ' + name, body: d.text || '' };
     case 'bill': return { title: name, body: 'Facturación por confirmar' };
-    case 'upd': return { title: 'Nueva versión disponible', body: 'Versión ' + (d.ver || '') + ' · Toque para actualizar', alone: true };
+    case 'upd': return d.now ? { title: 'Manprisa se actualizó', body: 'Versión ' + (d.ver || '') + ' · Abra la app para ver lo nuevo', alone: true } : { title: 'Nueva versión disponible', body: 'Versión ' + (d.ver || '') + ' · Toque para actualizar', alone: true };
     case 'test': return { title: 'Notificaciones funcionando', body: 'Así le llegarán los avisos aunque la app esté cerrada.', alone: true };
     case 'daily': {
       const p = [];
@@ -82,10 +83,11 @@ async function nfShow(d) {
 self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(nfShow(d));
+  // Aviso de versión nueva: de una vez se empieza a descargar, para que al abrir ya esté lista
+  e.waitUntil(Promise.all([nfShow(d), d.k === 'upd' ? self.registration.update().catch(() => {}) : null]));
 });
 self.addEventListener('message', (e) => {
-  if (e.data && e.data.mpiVer && e.ports && e.ports[0]) return e.ports[0].postMessage({ mpiVer: CACHE, roles: NEWS_ROLES });
+  if (e.data && e.data.mpiVer && e.ports && e.ports[0]) return e.ports[0].postMessage({ mpiVer: CACHE, roles: NEWS_ROLES, mode: UPD_MODE });
   if (e.data && e.data.mpiSkip) return self.skipWaiting();
   if (e.data && e.data.mpiSample) e.waitUntil(nfShow(e.data.mpiSample));
 });
